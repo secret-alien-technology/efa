@@ -2,14 +2,36 @@
 
 *Especially for Alexander.*
 
+[![tests](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml/badge.svg)](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node 18+](https://img.shields.io/badge/node-18%2B-blue) ![dependencies: none](https://img.shields.io/badge/dependencies-none-blue)
+
 **Specs that live in the code, so an AI agent cannot claim "done" on paper.**
 
-> This is a minimal version of EFA, cut out of the main technology specifically for open access. It keeps only the core: the spec lives in the code, and one script checks it.
+Swap a cell's tests for todo stubs and say "done". The checker disagrees:
+
+```
+$ node cells.mjs example/expenses --tests        # the example as shipped
+cells: 14 cells, U0 in AGENTS.md, entry: server.js, tests run
+No structural violations.
+Measures closed: 12/12
+
+$ node cells.mjs example/expenses --tests        # the report's tests replaced with two test.todo
+cells: 14 cells, U0 in AGENTS.md, entry: server.js, tests run
+No structural violations.
+TEST FAILS test/u2.4.test.mjs: no real passing test in it (only todo or skip tests, or no node:test tests at all)
+Measures closed: 11/12 (open: M-5)
+Next: U2.4 Monthly report — test fails
+```
+
+Drop a dependency from a header while the code still uses it, and you get a `hidden link`. Break the code, and its failing tests reopen every measure they close. Try it yourself in two minutes: [Break it](#2-break-it-2-minutes).
+
+## How it works
 
 When an AI agent builds software, the spec usually lives in a separate document. The agent drifts from it, and it reports "done" while half the requirements were never checked. EFA keeps the spec in two places the agent has to touch anyway:
 
-- **U0**, a short section in `AGENTS.md`, the instructions file that most coding agents read. It holds the owner's goal and a numbered list of **measures of done**, each one something the owner can check: "I open, I do, I see".
+- **U0**, a short section in `AGENTS.md`, the instructions file that many coding agents read. It holds the owner's goal and a numbered list of **measures of done**, each one something the owner can check: "I open, I do, I see".
 - **A header on every code file.** It says which measures the file closes, what goes in and out, which other files it uses, and where its test is.
+
+The header of `example/expenses/src/report.js`, shortened:
 
 ```js
 /* @cell U2.4 Monthly report
@@ -24,7 +46,9 @@ When an AI agent builds software, the spec usually lives in a separate document.
 
 A script, `cells.mjs`, reads both. It checks that every measure is closed by a cell, that every link in a header is a real import and every import is in a header, that every test exists and passes (a file of todo tests does not count). **The script sets the statuses, never the agent.** If the script says no, nobody says "done".
 
-That is the whole idea: one file per cell, one header per file, one script. Node 18 or newer (tested on Node 24), no dependencies, MIT.
+> This is a minimal version of EFA, cut out of the main technology specifically for open access. It keeps only the core: the spec lives in the code, and one script checks it.
+
+That is the whole idea: one file per cell, one header per file, one script. The checker needs Node 18 or newer and no dependencies. MIT.
 
 ## Try it
 
@@ -36,7 +60,7 @@ cd efa
 node cells.mjs example/expenses --tests
 ```
 
-`example/expenses` is a small expense tracker that an AI agent built with this method, up to the acceptance step: a Node server, a browser page, 12 measures, 14 cells. The owner's part (answering questions, saying "yes" at the gates) was played by a second AI agent. The checker prints a short summary: violations, failing tests, which measures are closed, and the next cell to work on. Add `--json` to see every cell's status, or `--graph` for a Mermaid diagram of the links (GitHub shows Mermaid in Markdown). Run it with `--strict` instead of `--tests`, and it becomes the acceptance check: exit 1 until every measure is closed and every cell is `done`.
+`example/expenses` is a small expense tracker that an AI agent built with this method, up to the acceptance step: a Node server, a browser page, 12 measures, 14 cells. It was built on Node 24, and its tests need Node 24 (the checker itself runs on 18 or newer). If Edge or Chrome is installed, three of its tests also open the page in a headless browser; without one they are skipped. The owner's part (answering questions, saying "yes" at the gates) was played by a second AI agent. The checker prints a short summary: violations, failing tests, which measures are closed, and the next cell to work on. Add `--json` to see every cell's status, or `--graph` for a Mermaid diagram of the links (GitHub shows Mermaid in Markdown). Run it with `--strict` instead of `--tests`, and it becomes the acceptance check: exit 1 until every measure is closed and every cell is `done`.
 
 ### 2. Break it (2 minutes)
 
@@ -45,7 +69,15 @@ Make the code lie, and watch the checker catch it. Each time, run the command fr
 - In `example/expenses/src/report.js`, change `total += e.amount;` to `total += 1;`. The checker prints the failing tests: the report's own, and the test of the API that uses it. Every measure those cells close is open again, and the checker exits 1.
 - Undo that. Now, on the `why:` line of the same file, change `M-5` to `M-13`. The checker reports a measure that is not in U0, and exits 1.
 - Undo that. In `example/expenses/src/api.js`, remove `U2.4, ` from the `links:` line. The code still imports the report, so the checker reports a hidden link. Until it is fixed, the API cell is a violation and its measures do not count as closed.
-- Undo that too (`git checkout example`).
+- Undo that. Replace everything in `example/expenses/test/u2.4.test.mjs` with tests that test nothing:
+  ```js
+  import { test } from 'node:test';
+  import '../src/report.js';
+  test.todo('sums by category');
+  test.todo('the total');
+  ```
+  The checker says the file has no real passing test, and M-5 is open again.
+- Undo that too: `git checkout example` restores the folder, if you cloned with git.
 
 ### 3. Build your own small product (an evening)
 
@@ -70,6 +102,17 @@ When the product gets bigger: [GROW.md](GROW.md).
 ### 5. Compare it yourself
 
 A protocol to run the same product with and without cells, and measure the difference: [TRY.md](TRY.md). It also lists the early numbers we have, with their caveats. They come from the very first tests on one product. Whether the method is worth its cost is for wider testing to decide, and your runs are part of that.
+
+## How is this different from Spec Kit or Kiro?
+
+[Spec Kit](https://github.github.com/spec-kit/) and [Kiro](https://kiro.dev/docs/specs/) are spec-driven too. They keep the spec in separate Markdown documents (in Kiro: `requirements.md`, `design.md` and `tasks.md`), and the agent turns them into a plan, tasks and code.
+
+EFA does a narrower job:
+- **The spec is in the code.** One header per file. The agent reads it every time it opens the file, and changes it together with the code.
+- **A plain script checks it, not a model.** `cells.mjs` compares the headers with the real imports and runs the tests. The same project gives the same answer every time, and no tokens are spent on it.
+- **The script decides "done".** A measure closes only when every cell that claims it passes its tests.
+
+It is one file with no dependencies, and it works with any agent that reads [`AGENTS.md`](https://agents.md). The tools do not exclude each other: you can write the U0 measures from a spec you already have.
 
 ## How it helps you build something complex
 
@@ -96,6 +139,7 @@ What it does not do: the checker sees structure, not meaning. It cannot tell tha
 | [example/expenses](example/expenses) | an example product built with the method |
 | [test/](test) | tests of the checker: `npm test` |
 | [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE) | the template for reporting the results of your run |
+| [.github/workflows/test.yml](.github/workflows/test.yml) | on every push: the checker's tests on Node 18–24, the example under `--strict` on Linux, Windows and macOS |
 
 ## Status
 
