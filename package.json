@@ -1,0 +1,14 @@
+{
+  "name": "efa",
+  "version": "0.6.0",
+  "description": "Specs that live in the code: one header per file, checked by a script, so an AI agent cannot claim \"done\" on paper.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": { "cells": "cells.mjs" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/cells.test.mjs",
+    "example": "node cells.mjs example/expenses --tests"
+  }
+}

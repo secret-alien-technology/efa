@@ -1,0 +1,111 @@
+/* @cell U3.1 Look: black background, amber, narrow window
+ * why:     M-12 at 375 px the list comes right under the form, the first row is visible without scrolling, the frequent categories sit in one row that scrolls sideways
+ * in:      the U3 markup (classes and ids), the U3.3 pieces (.row, .r, .total, .chip, .empty)
+ * out:     colours as tokens in :root; scrollbars and the calendar are dark (color-scheme: dark); below 860 px one column (form → list → report → footer), from 860 px the report is on the right;
+ *          exact heights: header 44, fields and buttons 40, label 18 and 6 under it to the field, the frequent row 40, a list row 45 — the first list row is at 376–421 px;
+ *          the focus ring sticks out past the field by 4 px (2 offset + 2 width) and does not touch the label above the field;
+ *          the "Undo" toast is pinned to the bottom of the window, the whole text, no ellipsis (the date is visible): wider than 511 px — text and button in a row, height 52;
+ *          up to 511 px — in two lines, the text and under it the button on the right, height 80; the page has 84 px of room at the bottom (up to 511 px — 112) — the footer is not covered;
+ *          [hidden] always hides (stronger than the display of the toast and rows);
+ *          at 375 px nothing is wider than the window: the form columns are minmax(0, 1fr), the fields have min-width: 0 (the date field does not shrink by itself);
+ *          a 40-character category with no spaces wraps in the list and in the report and does not run into the amount
+ * links:   —
+ * test:    test/u3.1.test.mjs (a CSS calculation and the live page in Edge/Chrome without a window at 375×667 and 1280×800)
+ * decided: owner: background #030303 with no white backing; amber #E8B04A only on "Add" and on the focus ring; the "×" and the chosen category with no yellow
+ *          owner: do not count 375 px as done without a screenshot of the live page at 375×667
+ *          owner: the toast at 375 — in two lines: "Deleted: 450,00 ₽ · Food · 22.11", under it "Undo · 10"; "The date is needed to understand which expense was deleted"
+ *          owner: the focus ring does not touch the field's label — the label has 6 px below it (the ring sticks out by 4 px)
+ *          agent: the toast is in two lines when the window is narrower than 512 px — then it is narrower than its own 480 px; wider, the text with the button fit in a row, as in the accepted frame
+ *          agent: the "×" is grey (--muted) always; after a mouse click there is no ring — it shows only from the keyboard (:focus-visible), like every button; the blue and orange edges of the "×" in screenshots came from ClearType smoothing, not from CSS
+ *          agent: the font is the system one — nothing is loaded from the internet (M-8)
+ *          agent: exact heights in pixels — the calculation for 375 px is checked by a test, not by eye
+ *          agent: the live check is skipped with a message if the machine has no Edge/Chrome — the calculation stays
+ */
+:root {
+  --bg: #030303;
+  --text: #ececec;
+  --muted: #9a9a9a;
+  --line: #2e2e2e;
+  --border: #555;
+  --panel: #1a1a1a;
+  --amber: #E8B04A;
+  --error: #ff6b6b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 15px/20px system-ui, -apple-system, "Segoe UI", sans-serif; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+.page { max-width: 960px; margin: 0 auto; padding: 12px 16px 84px; }
+header { height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+h1 { font-size: 20px; line-height: 24px; margin: 0; }
+h2 { font-size: 16px; line-height: 20px; margin: 0; }
+code { font-size: 13px; overflow-wrap: anywhere; }
+
+button { font: inherit; height: 40px; padding: 0 14px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+button.add { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 600; flex: none; }
+a.btn { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; color: var(--text); border: 1px solid var(--border); border-radius: 6px; text-decoration: none; white-space: nowrap; }
+input { font: inherit; height: 40px; width: 100%; min-width: 0; padding: 0 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; color-scheme: dark; }
+label { display: block; min-width: 0; }
+label > span { display: block; font-size: 13px; line-height: 18px; margin-bottom: 6px; color: var(--muted); }
+
+/* Narrow (below 860 px): one column — the form, the list right after it, then the report, the footer. */
+.main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.form { margin-top: 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.wide { grid-column: 1 / -1; }
+.chips { grid-column: 1 / -1; height: 40px; display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.chip { height: 30px; padding: 0 12px; border-radius: 15px; flex: none; }
+.chip[aria-pressed="true"] { border-color: var(--text); background: var(--panel); font-weight: 600; }
+.note-row { grid-column: 1 / -1; display: flex; gap: 8px; align-items: end; }
+.note-row label { flex: 1; }
+.error { margin: 0; font-size: 13px; line-height: 18px; color: var(--error); }
+
+.list-head { margin-top: 16px; height: 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+.month { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.month button { width: 40px; padding: 0; border-color: transparent; }
+.empty { margin: 0; padding: 12px 0; color: var(--muted); border-bottom: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 36px; column-gap: 8px; align-items: center; min-height: 45px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.row > span { min-width: 0; overflow-wrap: anywhere; }
+.row .date { color: var(--muted); }
+.row .note { display: block; font-size: 13px; line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .amount { white-space: nowrap; text-align: right; }
+.row button.delete { width: 36px; height: 36px; padding: 0; border-color: transparent; color: var(--muted); }
+
+.report { margin-top: 24px; }
+.report h2 { height: 40px; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.report .r { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.report .r span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.report .r span:last-child { white-space: nowrap; }
+.report .total { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; }
+
+.footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+/* Screen 2 "The file can't be read". */
+.broken { max-width: 640px; }
+.broken h2 { font-size: 18px; line-height: 24px; margin: 16px 0 8px; color: var(--error); }
+.broken p { margin: 8px 0; }
+.broken .secondary { color: var(--muted); font-size: 13px; }
+button.restore { border-color: var(--text); font-weight: 600; max-width: 100%; }
+
+/* The "Undo" toast: pinned to the bottom of the window, centred, no wider than 480 px; no yellow; the whole text, no ellipsis.
+   Wider than 511 px — text and button in a row, height 52 (border 1 + 5 + button 40 + 5 + 1); a long category wraps, the toast grows. */
+.toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(480px, calc(100% - 32px)); min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 6px 5px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, .6); }
+.toast span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.toast button { flex: none; }
+
+/* Narrow (up to 511 px, the toast is narrower than 480 px): the toast in two lines — the text, under it the button on the right; height 80 (1 + 8 + 20 + 4 + 40 + 6 + 1). */
+@media (max-width: 511px) {
+  .page { padding-bottom: 112px; }
+  .toast { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 8px 6px 6px 14px; }
+  .toast span { flex: none; padding-right: 8px; }
+  .toast button { align-self: flex-end; }
+}
+
+/* Wide (from 860 px): the form and the list on the left, the report on the right. */
+@media (min-width: 860px) {
+  .main { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 32px; }
+  .left { grid-column: 1; }
+  .report { grid-column: 2; grid-row: 1; margin-top: 8px; }
+}

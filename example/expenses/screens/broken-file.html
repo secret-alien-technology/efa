@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Frame of screen 2 "The file can't be read" for the "Is this it?" gate. Not product code.
+     Opens instead of screen 1 when data/expenses.json can't be read. The dates in the example are made up. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame: The file can't be read</title>
+<style>
+  :root { --bg: #030303; --text: #ececec; --muted: #9a9a9a; --line: #2e2e2e; --border: #555; --amber: #E8B04A; --error: #ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/20px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .page { max-width: 640px; margin: 0 auto; padding: 12px 16px 24px; }
+  header { height: 44px; display: flex; align-items: center; }
+  h1 { font-size: 20px; line-height: 24px; margin: 0; }
+  h2 { font-size: 18px; line-height: 24px; margin: 16px 0 8px; color: var(--error); }
+  p { margin: 8px 0; }
+  .secondary { color: var(--muted); font-size: 13px; }
+  code { font-size: 13px; overflow-wrap: anywhere; }
+  button { font: inherit; height: 40px; padding: 0 14px; background: transparent; color: var(--text); border: 1px solid var(--text); border-radius: 6px; cursor: pointer; font-weight: 600; max-width: 100%; }
+  .footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .notes { max-width: 640px; margin: 0 auto; padding: 0 16px 40px; }
+  .notes h2 { color: var(--text); font-size: 16px; margin-top: 28px; }
+  .notes li { margin: 4px 0; }
+  .state { border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header><h1>My expenses</h1></header>
+
+  <h2>The file can't be read</h2>
+  <p>The expenses file is corrupted: <code>data/expenses.json</code></p>
+  <p class="secondary">The program has not changed or deleted it. While it can't be read, adding and deleting expenses is blocked — so that what is left in it is not overwritten.</p>
+
+  <p><button autofocus>Restore from backup 26.11.2026, 09:14</button></p>
+  <p class="secondary">Your expenses will be back as of this backup. Anything added later is not in the backup. The corrupted file will stay next to it: <code>data/expenses.broken-2026-11-26-1532.json</code>.</p>
+
+  <footer class="footer">backups: 30, oldest: 28.10.2026</footer>
+</div>
+
+<div class="notes">
+  <h2>What happens on a click</h2>
+  <ul>
+    <li><b>Opened the page, but the file can't be read</b> — this screen instead of screen 1. The button carries the date and time of the newest backup that can be read.</li>
+    <li><b>Restore from backup …</b> — the corrupted file is renamed to <code>expenses.broken-&lt;date-time&gt;.json</code> (not deleted), the backup becomes the data file, screen 1 opens with the toast "Restored from backup 26.11.2026, 09:14".</li>
+  </ul>
+  <h2>States</h2>
+  <div class="state">No backups: "There are no backups. The program does not touch the file <code>data/expenses.json</code> — open it in Notepad or rename it yourself; without the file the program will start with an empty list". There is no restore button.</div>
+  <div class="state">There is no data file at all (first run) — this is not an error: screen 1 with an empty list, the file is created on the first "Add".</div>
+</div>
+</body>
+</html>

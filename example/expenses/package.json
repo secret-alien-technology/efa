@@ -1,0 +1,15 @@
+{
+  "name": "my-expenses",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal expense tracker: a page in the browser, data on this computer",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

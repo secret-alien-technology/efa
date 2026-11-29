@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- Frame of screen 1 "My expenses" for the "Is this it?" gate. Not product code: how it will look and what the buttons do.
+     Open it by double-clicking in a browser. The numbers in the example are made up, but they add up.
+     The sizes are exact (heights of fields, buttons, rows), so that the 375 px calculation below is honest. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame: My expenses</title>
+<style>
+  :root {
+    --bg: #030303;        /* owner: black, no white backing */
+    --text: #ececec;
+    --muted: #9a9a9a;
+    --line: #2e2e2e;
+    --border: #555;
+    --amber: #E8B04A;     /* owner: only "Add" and the focus ring */
+    --error: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/20px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  .page { max-width: 960px; margin: 0 auto; padding: 12px 16px 84px; } /* room at the bottom for the toast, so it does not cover the footer */
+  header { height: 44px; display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 20px; line-height: 24px; margin: 0; }
+  h2 { font-size: 16px; line-height: 20px; margin: 0; }
+
+  button { font: inherit; height: 40px; padding: 0 14px; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+  button.add { background: var(--amber); border-color: var(--amber); color: #030303; font-weight: 600; flex: none; }
+  input { font: inherit; height: 40px; width: 100%; padding: 0 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; color-scheme: dark; }
+  label { display: block; min-width: 0; }
+  label > span { display: block; margin-bottom: 6px; font-size: 13px; line-height: 18px; color: var(--muted); } /* 6 px: the focus ring (sticks out 4) does not touch the label — block 5 gate, fix 3 */
+
+  /* Narrow (below 860 px): one column — the form, the list right after it, then the report, the footer. */
+  .main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .form { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wide { grid-column: 1 / -1; }
+  .chips { grid-column: 1 / -1; height: 40px; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .chip { height: 30px; padding: 0 12px; border-radius: 15px; flex: none; }
+  .chip[aria-pressed="true"] { border-color: var(--text); background: #1a1a1a; font-weight: 600; } /* the chosen one — no yellow */
+  .note-row { grid-column: 1 / -1; display: flex; gap: 8px; align-items: end; }
+  .note-row label { flex: 1; }
+
+  .list-head { margin-top: 16px; height: 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+  .month { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+  .month button { width: 40px; padding: 0; border-color: transparent; }
+  .row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 36px; column-gap: 8px; align-items: center; min-height: 45px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .row .date { color: var(--muted); }
+  .row .note { display: block; font-size: 13px; line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .amount { white-space: nowrap; text-align: right; }
+  .row button.delete { width: 36px; height: 36px; padding: 0; border-color: transparent; color: var(--muted); } /* the "×" — no yellow */
+
+  .report { margin-top: 24px; }
+  .report h2 { height: 40px; display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+  .report .r { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .report .r span:last-child { white-space: nowrap; }
+  .report .total { font-weight: 700; border-top: 2px solid var(--border); border-bottom: 0; }
+
+  .footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  /* Wide (from 860 px): the form and the list on the left, the report on the right. */
+  @media (min-width: 860px) {
+    .main { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 32px; }
+    .left { grid-column: 1; }
+    .report { grid-column: 2; grid-row: 1; margin-top: 8px; }
+  }
+
+  /* Notes to the frame — not part of the screen. */
+  .notes { max-width: 960px; margin: 0 auto; padding: 0 16px 40px; color: var(--text); }
+  .notes h2 { margin: 28px 0 8px; }
+  .notes li { margin: 4px 0; }
+  .state { border: 1px dashed var(--border); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+  .error { color: var(--error); font-size: 13px; line-height: 18px; }
+  /* The "Undo" toast: pinned to the bottom of the window, centred, no wider than 480 px; no yellow. The whole text, no ellipsis.
+     Wider than 511 px — in a row, height 52 (button 40 + 2 × 6). Up to 511 px — two lines (block 5 gate, fix 1): the text, under it the button on the right, 80. */
+  .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(480px, calc(100% - 32px)); min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 6px 5px 14px; background: #1a1a1a; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
+  .toast span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .toast button { flex: none; }
+  @media (max-width: 511px) {
+    .page { padding-bottom: 112px; }
+    .toast { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 8px 6px 6px 14px; }
+    .toast span { flex: none; padding-right: 8px; }
+    .toast button { align-self: flex-end; }
+  }
+  code { font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>My expenses</h1>
+    <button>Export CSV</button>
+  </header>
+
+  <div class="main">
+    <div class="left">
+      <form class="form" onsubmit="return false">
+        <label><span>Amount, ₽</span><input value="350,50" inputmode="decimal" autofocus></label>
+        <label><span>Date</span><input type="date" value="2026-11-26"></label>
+        <label class="wide"><span>Category</span><input value="Food" placeholder="or type your own"></label>
+        <div class="chips" role="group" aria-label="Frequent categories">
+          <button class="chip" type="button" aria-pressed="true">Food</button>
+          <button class="chip" type="button" aria-pressed="false">Transport</button>
+          <button class="chip" type="button" aria-pressed="false">Home</button>
+          <button class="chip" type="button" aria-pressed="false">Health</button>
+          <button class="chip" type="button" aria-pressed="false">Entertainment</button>
+          <button class="chip" type="button" aria-pressed="false">Other</button>
+        </div>
+        <div class="note-row">
+          <label><span>Note</span><input value="lunch"></label>
+          <button class="add" type="submit">Add</button>
+        </div>
+      </form>
+
+      <div class="list-head">
+        <h2>Expenses</h2>
+        <div class="month"><button aria-label="Previous month">‹</button> November 2026 <button aria-label="Next month">›</button></div>
+      </div>
+      <div class="row"><span class="date">26.11</span><span>Food<span class="note">lunch</span></span><span class="amount">350,50 ₽</span><button class="delete" aria-label="Delete">×</button></div>
+      <div class="row"><span class="date">25.11</span><span>Transport<span class="note">taxi</span></span><span class="amount">600,00 ₽</span><button class="delete" aria-label="Delete">×</button></div>
+      <div class="row"><span class="date">24.11</span><span>Entertainment<span class="note">cinema</span></span><span class="amount">1 200,00 ₽</span><button class="delete" aria-label="Delete">×</button></div>
+      <div class="row"><span class="date">20.11</span><span>Food<span class="note">groceries</span></span><span class="amount">2 400,00 ₽</span><button class="delete" aria-label="Delete">×</button></div>
+      <div class="row"><span class="date">15.11</span><span>Health<span class="note">pharmacy</span></span><span class="amount">780,00 ₽</span><button class="delete" aria-label="Delete">×</button></div>
+      <div class="row"><span class="date">10.11</span><span>Transport<span class="note">transit pass</span></span><span class="amount">1 500,00 ₽</span><button class="delete" aria-label="Delete">×</button></div>
+      <div class="row"><span class="date">01.11</span><span>Home<span class="note">rent</span></span><span class="amount">9 000,00 ₽</span><button class="delete" aria-label="Delete">×</button></div>
+    </div>
+
+    <section class="report">
+      <h2>Report for november 2026</h2>
+      <div class="r"><span>Home</span><span>9 000,00 ₽</span></div>
+      <div class="r"><span>Food</span><span>2 750,50 ₽</span></div>
+      <div class="r"><span>Transport</span><span>2 100,00 ₽</span></div>
+      <div class="r"><span>Entertainment</span><span>1 200,00 ₽</span></div>
+      <div class="r"><span>Health</span><span>780,00 ₽</span></div>
+      <div class="r total"><span>Total</span><span>15 830,50 ₽</span></div>
+    </section>
+  </div>
+
+  <footer class="footer">backups: 30, oldest: 28.10.2026</footer>
+
+  <!-- The state right after the "×": the expense "Food · 22.11 · 450,00 ₽" is deleted, it is already gone from the list and the report. -->
+  <div class="toast" role="status"><span>Deleted: 450,00 ₽ · Food · 22.11</span><button>Undo · 10</button></div>
+</div>
+
+<div class="notes">
+  <h2>What happens on a click</h2>
+  <ul>
+    <li><b>Opened the page</b> — the current month is chosen; the date in the form is today; the cursor is in the "Amount" field.</li>
+    <li><b>Category</b> — pressing a button in the frequent row types it into the field; the most frequent come first, the row scrolls sideways. Your own category — type it into the field. "food" and "Food" are one category. Before the first expenses the order is the starter one: Food, Transport, Home, Health, Entertainment, Other.</li>
+    <li><b>Add</b> (or Enter) — a check: the amount is above 0 ("350", "350,50", "350.50"), the category is not empty, the date is there. An error — red text under the form, nothing is saved. All correct — the expense is written to a file on the computer, visible in the list and the report; "Amount" and "Note" are cleared, category and date stay. A date from another month — the page switches to that month.</li>
+    <li><b>‹ ›</b> — previous / next month; the list and the report are recalculated.</li>
+    <li><b>Report</b> — categories by amount, descending, the month total at the bottom; the total equals the sum of the list rows.</li>
+    <li><b>×</b> — the expense is deleted at once, with no question; a toast "Undo" appears at the bottom for 10 seconds. "Undo" puts the expense back. Deleted a second expense — the first is deleted for good, "Undo" is now only for the second.</li>
+    <li><b>Export CSV</b> — downloads the file <code>expenses-2026-11-26.csv</code> with all expenses: columns Date; Category; Amount; Note; UTF-8 with a mark, the separator is ";". It must open in Excel and in Google Sheets — the owner checks this by hand at acceptance.</li>
+    <li><b>Footer</b> — "backups: N, oldest: &lt;date&gt;". A backup is made once a day in <code>data/backups</code>, the last 30 are kept; the program deletes only its own old backups, it does not touch the data file.</li>
+  </ul>
+
+  <h2>States</h2>
+  <div class="state"><div class="error">The amount must be more than 0</div> — an input error: under the form, above the list; the expense is not saved.</div>
+  <div class="state">No expenses for november 2026 — an empty month; the report is then "Total 0,00 ₽".</div>
+  <div class="state">The toast at the bottom of the window — the frame is shown right after the "×": the expense "22.11 · Food · 450,00 ₽" is deleted, it is already gone from the list and from the report. The counter runs 10 → 0, then the toast disappears and the deletion is final. "Undo" — the expense returns to the list and the report (the total would be 16 280,50 ₽).</div>
+  <div class="state">The data file can't be read — instead of this page screen 2 opens: <code>screens/broken-file.html</code>.</div>
+
+  <h2>Check at 375 px from the CSS</h2>
+  <ul>
+    <li>A window narrower than 860 px → one column: header, form, the list right after it, then the report and the footer.</li>
+    <li>Heights from the CSS: top padding 12 + header 44 + padding 8 + form 256 (amount and date 64 = label 18 + 6 + field 40, category 64, frequent row 40, note with "Add" 64, three gaps of 8) + padding 16 + list header with the month 40 = <b>376 px</b> — the first list row starts here; a row of 45 px → ends at <b>421 px</b>.</li>
+    <li>So the first row is visible without scrolling in any window taller than 421 px (on a 375 × 667 phone the visible part is about 550 px; for us it is a narrow window on a computer).</li>
+    <li>Width: 375 − 2 × 16 = 343 px; "Amount" and "Date" 167 px each; the frequent-category row is wider than 343 px and scrolls sideways instead of wrapping.</li>
+    <li>If an input error shows up, it adds 26 px (line 18 + gap 8) — the first row ends at 447 px, still visible.</li>
+    <li>The "Undo" toast at 375 px is in two lines, 80 px (the whole text, the button under it), pinned to the bottom with a 16 px margin: it does not cover the first row in any window taller than 421 + 16 + 80 + 16 = <b>533 px</b>; it does not cover the footer, because the page has 112 px of room at the bottom (wider than 511 px — the toast is in a row, 52 px, room 84).</li>
+  </ul>
+</div>
+</body>
+</html>

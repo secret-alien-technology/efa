@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- @cell U3 Page: screen 1 and screen 2
+ * why:     M-1 I see the form, the list and the report for the current month, the footer below; M-6 "Export CSV" downloads the file;
+ *          M-10 the "The file can't be read" screen; M-12 at 375 px the list is right under the form
+ * in:      opened by GET / (U1); data and actions — U3.2
+ * out:     the shared header: h1 "My expenses", "Export CSV" — a link to /api/csv with a download (#export), hidden in the markup:
+ *          U3.2 shows it on screen 1 once the export works;
+ *          screen 1 (#screen-main): the form #form — Amount #amount (in focus), Date #date, Category #category,
+ *          the frequent row #chips (before the first expenses — the starter ones), Note #note, "Add" #add,
+ *          the error line #error (hidden); month ‹ #prev, #month, › #next; the list #list; the report #report
+ *          (#report-title, #report-rows); order in the markup: form → list → report → footer;
+ *          screen 2 (#screen-broken, hidden): "The file can't be read", the frame texts, "Restore from backup" #restore
+ *          with the date in #backup-when (block #has-backup), the "No backups" state #no-backup (hidden);
+ *          the shared footer #footer; the toast #toast (hidden) with #toast-text and "Undo" #undo;
+ *          with no data the page is honest for a first run: "No expenses yet", "Total 0,00 ₽", "no backups yet"
+ * links:   U3.1, U3.2
+ * test:    test/u3.test.mjs
+ * decided: owner: until the CSV works, hide the "Export CSV" button — do not show what leads to a 404
+ *          agent: both screens are in one page, the second is shown instead of the first — one address, no reload
+ *          agent: an id on every place that U3.2 fills — behaviour does not depend on the look
+ *          agent: "Export CSV" is a plain link with a download: the server serves the file, the page has nothing to compute
+ *          agent: the form has novalidate — input errors are shown by our line under the form (M-3), not by browser hints
+ -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My expenses</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>My expenses</h1>
+    <a id="export" class="btn" href="/api/csv" download hidden>Export CSV</a>
+  </header>
+
+  <main id="screen-main" class="main">
+    <div class="left">
+      <form id="form" class="form" novalidate>
+        <label><span>Amount, ₽</span><input id="amount" name="amount" inputmode="decimal" autocomplete="off" autofocus></label>
+        <label><span>Date</span><input id="date" name="date" type="date"></label>
+        <label class="wide"><span>Category</span><input id="category" name="category" placeholder="or type your own" autocomplete="off" maxlength="40"></label>
+        <div id="chips" class="chips" role="group" aria-label="Frequent categories">
+          <button class="chip" type="button" aria-pressed="false">Food</button>
+          <button class="chip" type="button" aria-pressed="false">Transport</button>
+          <button class="chip" type="button" aria-pressed="false">Home</button>
+          <button class="chip" type="button" aria-pressed="false">Health</button>
+          <button class="chip" type="button" aria-pressed="false">Entertainment</button>
+          <button class="chip" type="button" aria-pressed="false">Other</button>
+        </div>
+        <div class="note-row">
+          <label><span>Note</span><input id="note" name="note" autocomplete="off" maxlength="200"></label>
+          <button id="add" class="add" type="submit">Add</button>
+        </div>
+        <p id="error" class="error wide" role="alert" hidden></p>
+      </form>
+
+      <div class="list-head">
+        <h2>Expenses</h2>
+        <div class="month">
+          <button id="prev" type="button" aria-label="Previous month">‹</button>
+          <span id="month">This month</span>
+          <button id="next" type="button" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div id="list" class="list"><p class="empty">No expenses yet</p></div>
+    </div>
+
+    <section id="report" class="report">
+      <h2 id="report-title">Report for this month</h2>
+      <div id="report-rows"><div class="r total"><span>Total</span><span>0,00&nbsp;₽</span></div></div>
+    </section>
+  </main>
+
+  <main id="screen-broken" class="broken" hidden>
+    <h2>The file can't be read</h2>
+    <p>The expenses file is corrupted: <code>data/expenses.json</code></p>
+    <p class="secondary">The program has not changed or deleted it. While it can't be read, adding and deleting expenses is blocked — so that what is left in it is not overwritten.</p>
+    <div id="has-backup">
+      <p><button id="restore" class="restore" type="button">Restore from backup <span id="backup-when"></span></button></p>
+      <p class="secondary">Your expenses will be back as of this backup. Anything added later is not in the backup. The corrupted file will stay next to it: <code>data/expenses.broken-&lt;date-time&gt;.json</code></p>
+    </div>
+    <p id="no-backup" hidden>There are no backups. The program does not touch the file data/expenses.json — open it in Notepad or rename it yourself; without the file the program will start with an empty list.</p>
+  </main>
+
+  <footer id="footer" class="footer">no backups yet</footer>
+
+  <div id="toast" class="toast" role="status" hidden><span id="toast-text"></span><button id="undo" type="button">Undo · 10</button></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
