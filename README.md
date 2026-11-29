@@ -22,9 +22,9 @@ When an AI agent builds software, the spec usually lives in a separate document.
  */
 ```
 
-A script, `cells.mjs`, reads both. It checks that every measure is closed by a cell, that every link in a header is a real import and every import is in a header, that every test exists and passes. **The script sets the statuses, never the agent.** If the script says no, nobody says "done".
+A script, `cells.mjs`, reads both. It checks that every measure is closed by a cell, that every link in a header is a real import and every import is in a header, that every test exists and passes (a file of todo tests does not count). **The script sets the statuses, never the agent.** If the script says no, nobody says "done".
 
-That is the whole idea: one file per cell, one header per file, one script. Node 18+, no dependencies, MIT.
+That is the whole idea: one file per cell, one header per file, one script. Node 18 or newer (tested on Node 24), no dependencies, MIT.
 
 ## Try it
 
@@ -36,7 +36,7 @@ cd efa
 node cells.mjs example/expenses --tests
 ```
 
-`example/expenses` is a small expense tracker that an AI agent built with this method, up to the acceptance step: a Node server, a browser page, 12 measures, 14 cells. The owner's part (answering questions, saying "yes" at the gates) was played by a second AI agent. The checker prints a short summary: violations, failing tests, which measures are closed, and the next cell to work on. Add `--json` to see every cell's status, or `--graph` for a Mermaid diagram of the links (GitHub shows Mermaid in Markdown).
+`example/expenses` is a small expense tracker that an AI agent built with this method, up to the acceptance step: a Node server, a browser page, 12 measures, 14 cells. The owner's part (answering questions, saying "yes" at the gates) was played by a second AI agent. The checker prints a short summary: violations, failing tests, which measures are closed, and the next cell to work on. Add `--json` to see every cell's status, or `--graph` for a Mermaid diagram of the links (GitHub shows Mermaid in Markdown). Run it with `--strict` instead of `--tests`, and it becomes the acceptance check: exit 1 until every measure is closed and every cell is `done`.
 
 ### 2. Break it (2 minutes)
 
@@ -57,7 +57,7 @@ The agent follows `METHOD.md`, in four steps:
 1. **The gate "Is this it?"** The agent writes U0 and one frame per screen, asks you at most 5 questions, and stops until you say "yes".
 2. **The skeleton.** Every cell file appears with its header and a `STUB` body, and the checker exits 0.
 3. **Blocks of 1–3 cells.** For each cell: the test first, then the code, then the checker. After each block you can see, the agent stops for your "yes".
-4. **Acceptance.** Every measure is closed, every cell is `done`, and you check it by hand.
+4. **Acceptance.** `node efa/cells.mjs --strict` exits 0: every measure is closed, every cell is `done`. Then you check it by hand.
 
 Between sessions the agent keeps `docs/NOW.md`, 30 lines at most: where it is, what you said, what comes next.
 
@@ -81,7 +81,7 @@ A complex product is mostly many simple parts plus the agreements between them. 
 - **"Done" means something.** A measure is closed only when every cell that claims it passes its tests. The agent cannot mark it closed by itself.
 - **Decisions stay where they apply.** The "why" of each choice sits in the `decided` field of the cell it concerns, marked as the owner's or the agent's.
 
-What it does not do: the checker sees structure, not meaning. It cannot tell that code does something other than its header says. That is what tests and the owner's own hands are for. And on a small project, the extra structure costs more agent effort. See [TRY.md](TRY.md).
+What it does not do: the checker sees structure, not meaning. It cannot tell that code does something other than its header says, and a test that checks nothing still passes. That is what real tests and the owner's own hands are for: the last step is always yours. And on a small project, the extra structure costs more agent effort. See [TRY.md](TRY.md).
 
 ## What is in this repo
 

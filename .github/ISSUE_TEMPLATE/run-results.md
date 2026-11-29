@@ -15,7 +15,7 @@ title: "Run: <product> with <agent and model>"
 - Your checks passed, out of how many:
 - Corrections you sent back before you accepted:
 - Effort (tool calls or tokens, and time), if your agent shows them:
-- Did `cells.mjs --tests` agree with your hand checks?
+- Did `cells.mjs --strict` agree with your hand checks?
 
 **What got in the way:** unclear docs, false alarms from the checker, too much effort, anything else.
 

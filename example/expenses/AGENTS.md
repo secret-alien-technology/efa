@@ -82,6 +82,7 @@ Measures closed: 12/12 · cells 14: done 14, built 0, stub 0, test fails 0, viol
 - start: `node server.js` → `http://localhost:3000` (the port is changed with the PORT variable, the data folder with EXPENSES_DATA)
 - tests: `npm test` or `node --test "test/*.test.mjs"`
 - check the cells: `node ../../cells.mjs . --tests`
+- acceptance: `node ../../cells.mjs . --strict`
 
 ## Traps
 What is easy to break and is not visible from the file name. Add to this after every mistake found.

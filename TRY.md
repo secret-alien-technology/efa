@@ -36,7 +36,7 @@ For each run, write down:
 | **Effort** | Agent actions (tool calls) or tokens, if your agent shows them. Also the wall-clock time. |
 | **Second wish** | Give the later wish in a new session. Did the change break any check that passed before? |
 
-In the cells runs, also note whether `cells.mjs --tests` agreed with your hand checks. When it said a measure was closed, did your check for it pass?
+In the cells runs, also note whether `cells.mjs --strict` agreed with your hand checks. When it said a measure was closed, did your check for it pass?
 
 ## 4. Read the results honestly
 

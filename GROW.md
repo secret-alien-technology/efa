@@ -26,7 +26,7 @@ Cells are built for a product that one person can hold in their head, with an AI
 
 - `docs/NOW.md` stays at 30 lines or fewer, whatever the size of the project. Shorten the old parts. Git keeps the history.
 - Start every agent session with `NOW.md`, then the headers of the cells you are about to touch and of the cells they link to. A cell header is shorter than its code. That is the point.
-- Run `node efa/cells.mjs --tests` before anyone says "done", every time.
+- Run `node efa/cells.mjs --strict` before anyone says "done", every time. It exits 1 until every measure is closed and every cell is `done`.
 
 ## 5. When it stops fitting
 

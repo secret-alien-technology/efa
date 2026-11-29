@@ -32,6 +32,13 @@ Product-wide decisions (with "why"):
 - start: `…`
 - tests: `node --test`
 - check cells: `node efa/cells.mjs --tests`
+- acceptance: `node efa/cells.mjs --strict` exits 0, and `git status efa/` is clean
+
+## Never
+- Edit the checker (`efa/`).
+- Weaken a test to make it pass. If a test is wrong, say so at the next gate.
+- Set a cell's status yourself. The checker does that.
+- Change `cells.json` or the U0 measures without the owner's "yes".
 
 ## Traps
 Things that are easy to break and that you cannot see from a file name. Add one after every bug you find.
