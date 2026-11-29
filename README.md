@@ -48,7 +48,7 @@ A script, `cells.mjs`, reads both. It checks that every measure is closed by a c
 
 > This is a minimal version of EFA, cut out of the main technology specifically for open access. It keeps only the core: the spec lives in the code, and one script checks it.
 
-That is the whole idea: one file per cell, one header per file, one script. The checker needs Node 18 or newer and no dependencies. MIT.
+That is the whole idea: one file per cell, one header per file, one script. The checker needs Node 18 or newer and no dependencies; its tests run on Node 18, 20, 22 and 24 on Linux, and on Node 24 on Windows and macOS. MIT.
 
 ## Try it
 
