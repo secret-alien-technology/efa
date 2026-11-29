@@ -65,14 +65,15 @@ function connect(url) {
 
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
-// Start the browser and wait for its DevTools address → {proc, browserWs}. It closed or kept silent for 15 s — an error;
+// Start the browser and wait for its DevTools address → {proc, browserWs}. It closed or kept silent for 60 s — an error;
 // the error names the browser's FATAL line if it printed one (the last lines are usually noise).
+// 60 s, not less: the first start of a browser on a fresh machine (a CI runner) can take tens of seconds.
 function launch(browser, args) {
   const proc = spawn(browser, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   return new Promise((ok, fail) => {
     let output = '';
     const why = () => output.match(/^.*FATAL.*$/m)?.[0] ?? output.slice(-300);
-    const deadline = setTimeout(() => { proc.kill(); fail(new Error(`the browser did not answer in 15 s: ${why()}`)); }, 15000);
+    const deadline = setTimeout(() => { proc.kill(); fail(new Error(`the browser did not answer in 60 s: ${why()}`)); }, 60000);
     proc.stderr.on('data', (chunk) => {
       output += chunk;
       const m = output.match(/DevTools listening on (ws:\/\/\S+)/);
@@ -90,29 +91,37 @@ function launch(browser, args) {
 // --disable-lcd-text: letters in the screenshot are smoothed in grey, not by subpixels (ClearType). Otherwise the grey "×"
 // in the screenshot comes out now bluish, now orange at the edges — the colour in the screenshot lies (block 5 gate, fix 2).
 export async function openWindow({ browser, width, height }) {
-  const profile = mkdtempSync(path.join(tmpdir(), 'window-'));
-  const args = [
-    '--headless=new', '--disable-lcd-text', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--window-size=${width},${height}`,
-    '--proxy-server=http://127.0.0.1:9', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
-    '--disable-background-networking', '--disable-component-update', '--disable-sync', '--disable-default-apps',
-    '--no-pings', '--disable-domain-reliability', '--disable-breakpad', '--mute-audio', 'about:blank',
-  ];
+  // Every start gets its own empty profile: a browser killed a moment ago may still hold the old one.
+  const profiles = [];
+  const argsWith = (...extra) => {
+    const profile = mkdtempSync(path.join(tmpdir(), 'window-'));
+    profiles.push(profile);
+    return [
+      ...extra, '--headless=new', '--disable-lcd-text', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+      `--window-size=${width},${height}`, '--proxy-server=http://127.0.0.1:9', '--no-first-run', '--no-default-browser-check',
+      '--disable-extensions', '--disable-background-networking', '--disable-component-update', '--disable-sync',
+      '--disable-default-apps', '--no-pings', '--disable-domain-reliability', '--disable-breakpad', '--mute-audio', 'about:blank',
+    ];
+  };
   let proc = null;
   const cleanUp = () => {
     if (proc && proc.exitCode === null) proc.kill();
-    try {
-      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-    } catch { /* the files are still held by the browser — a temporary folder, the system will clear it */ }
+    for (const profile of profiles) {
+      try {
+        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      } catch { /* the files are still held by the browser — a temporary folder, the system will clear it */ }
+    }
   };
   try {
     let browserWs;
     try {
-      ({ proc, browserWs } = await launch(browser, args));
+      ({ proc, browserWs } = await launch(browser, argsWith()));
     } catch (e) {
       // On Linux the browser's sandbox needs user namespaces; where the system forbids them (Ubuntu 23.10+ with AppArmor,
-      // CI machines) the browser closes at once. Then once more without the sandbox: it opens only our own page, the network is cut off.
-      if (!e.closed || process.platform !== 'linux') throw e;
-      ({ proc, browserWs } = await launch(browser, ['--no-sandbox', ...args]));
+      // CI machines) the browser closes at once, or hangs without a word. Then once more without the sandbox:
+      // it opens only our own page, the network is cut off.
+      if (process.platform !== 'linux') throw e;
+      ({ proc, browserWs } = await launch(browser, argsWith('--no-sandbox')));
     }
     const http = browserWs.replace(/^ws:\/\/([^/]+)\/.*$/, 'http://$1');
     let pageWs;
