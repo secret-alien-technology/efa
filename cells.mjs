@@ -50,7 +50,9 @@ const RE_MEASURE = /(?<![\p{L}\d-])M-(\d+)(?!\d)/g;
 const RE_STUB = /\bSTUB\b/;
 const START = '<!-- cells:start';
 const END = '<!-- cells:end -->';
-const SELF = fileURLToPath(import.meta.url);
+// The path with symbolic links resolved (on macOS the temporary folder /var is a link to /private/var), or as given.
+const realPath = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
+const SELF = realPath(fileURLToPath(import.meta.url));
 const SELF_DIR = path.dirname(SELF); // a copy of EFA inside the project (efa/) is not part of the product
 
 export const STATUS = { stub: 'stub', built: 'built', done: 'done', fails: 'test fails', violation: 'violation' };
@@ -59,6 +61,9 @@ const posix = (p) => p.split(path.sep).join('/');
 const byId = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 const isTestFile = (name) => /\.(test|spec)\.[^.]+$/.test(name) || /^test_.+\.py$/.test(name) || /_test\.py$/.test(name);
 const sameFile = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+// p is the checker's own file or folder (target): as written, or through a symbolic link.
+const isSelf = (p, target) => sameFile(path.resolve(p), target) || sameFile(realPath(p), target);
+const SELF_NAME = path.basename(SELF).toLowerCase();
 function read(f) { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } }
 
 export function walk(root, skip = []) {
@@ -72,8 +77,8 @@ export function walk(root, skip = []) {
       const full = path.join(dir, it.name);
       const rel = posix(path.relative(root, full));
       if (skipSet.has(rel)) continue;
-      if (it.isDirectory()) { if (!skipSet.has(it.name) && !sameFile(path.resolve(full), SELF_DIR)) go(full); continue; }
-      if (!it.isFile() || isTestFile(it.name) || sameFile(path.resolve(full), SELF)) continue;
+      if (it.isDirectory()) { if (!skipSet.has(it.name) && !isSelf(full, SELF_DIR)) go(full); continue; }
+      if (!it.isFile() || isTestFile(it.name) || (it.name.toLowerCase() === SELF_NAME && isSelf(full, SELF))) continue;
       if (CODE.includes(path.extname(it.name).toLowerCase())) out.push(rel);
     }
   };
@@ -423,7 +428,7 @@ export function check(root, opts = {}) {
   const skipReason = (c) => {
     if (c === '..' || c.startsWith('../')) return { text: 'it is outside the project folder' };
     const full = path.resolve(root, c);
-    if (sameFile(full, SELF) || sameFile(path.dirname(full), SELF_DIR)) return { text: 'it is the checker itself' };
+    if (isSelf(full, SELF) || isSelf(path.dirname(full), SELF_DIR)) return { text: 'it is the checker itself' };
     const parts = c.split('/');
     for (let k = 1; k <= parts.length; k++) {
       const p = parts.slice(0, k).join('/');
@@ -711,11 +716,15 @@ export function graph(r) {
 }
 
 const lines = (s, n) => String(s).replace(/\s+$/, '').split(/\r?\n/).slice(-n);
+// A failure's place, relative to the project when it is inside it. Node 18 gives a file:// address, and on macOS
+// the place is under /private/var while the project was named through the link /var.
 const place = (r, loc) => {
   const m = String(loc).match(/^(.*?):(\d+)(?::(\d+))?$/);
   if (!m) return loc;
-  const rel = path.relative(r.root, m[1]);
-  return (rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? posix(rel) : m[1]) + ':' + m[2] + (m[3] ? ':' + m[3] : '');
+  let file = m[1];
+  if (file.startsWith('file:')) { try { file = fileURLToPath(file); } catch { /* not a valid file address: keep it */ } }
+  const inside = (base) => { const rel = path.relative(base, file); return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? posix(rel) : null; };
+  return (inside(r.root) ?? inside(realPath(r.root)) ?? file) + ':' + m[2] + (m[3] ? ':' + m[3] : '');
 };
 
 function failText(r, p) {
@@ -780,7 +789,7 @@ cells.json (optional, changed only by the owner): {"entry": [...], "skip": [...]
 
 const isMain = (() => {
   if (!process.argv[1]) return false;
-  return sameFile(path.resolve(process.argv[1]), SELF);
+  return isSelf(process.argv[1], SELF);
 })();
 
 if (isMain) {
