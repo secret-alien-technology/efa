@@ -174,6 +174,10 @@ EFA 0.6.0 is a minimal version: about 0.1% of the main technology, cut out of it
 
 The most useful thing you can send is the result of your own run, good or bad. Open an issue with the "Results of a run" template. It asks for the same things as [TRY.md](TRY.md).
 
+## For investors
+
+We are looking for an investor for a crypto exchange built on about 1% of the main technology (EFA is about 0.1% of it). Security goes into its spec from the first day and is checked, not taken on trust. Investment from $100,000; terms are discussed in person. To get in touch, open an issue with "Investor" in the title, and we will reply with a private contact.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
