@@ -3,7 +3,7 @@
 
 # EFA 0.6.0
 
-*Especially for Alexander.*
+*Especially for Alexander - EFA*
 
 A minimal version: about 0.1% of the main technology, cut out of it specifically for open access.
 
