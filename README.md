@@ -9,7 +9,12 @@ A minimal version: about 0.1% of the main technology, cut out of it specifically
 
 [![tests](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml/badge.svg)](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node 18+](https://img.shields.io/badge/node-18%2B-blue) ![dependencies: none](https://img.shields.io/badge/dependencies-none-blue)
 
-**Specs that live in the code, so an AI agent cannot claim "done" on paper.**
+**Two methods that keep an AI agent from claiming "done" on paper.**
+
+- **Reverse screens.** The product is built backward from its final screens. Before any code is written, the owner sees one frame per screen and says "yes". Each measure of done is a path on those screens, "I open, I press, I see", and acceptance walks the same path.
+- **Cell spec.** The spec lives in the code. A short header on every file says which measures it closes, what goes in and out, what it uses, and where its test is. One script checks the headers against the real imports and runs the tests. The script sets the statuses, never the agent.
+
+The screens fix what "done" means. The checker will not say "done" until every measure is closed by cells whose tests pass.
 
 Swap a cell's tests for todo stubs and say "done". The checker disagrees:
 
@@ -31,10 +36,18 @@ Drop a dependency from a header while the code still uses it, and you get a `hid
 
 ## How it works
 
-When an AI agent builds software, the spec usually lives in a separate document. The agent drifts from it, and it reports "done" while half the requirements were never checked. EFA keeps the spec in two places the agent has to touch anyway:
+### Reverse screens: start from the end
+
+When an AI agent builds from a description, the owner often sees the product for the first time at the end, and that is when the misunderstandings come out. EFA turns the order around. The first thing the agent makes is not code but the end result, on paper:
 
 - **U0**, a short section in `AGENTS.md`, the instructions file that many coding agents read. It holds the owner's goal and a numbered list of **measures of done**, each one something the owner can check: "I open, I do, I see".
-- **A header on every code file.** It says which measures the file closes, what goes in and out, which other files it uses, and where its test is.
+- **One frame per screen**: what is visible, which buttons there are, what happens on each press. Plain text or simple HTML. The example's frames are in [`example/expenses/screens`](example/expenses/screens).
+
+The agent asks at most 5 questions, shows everything in one message, and stops at the gate **"Is this it?"** until the owner says "yes". Only then does the code begin. After that, every block of work the owner can see ends with a short gate of its own.
+
+### Cell spec: the spec lives in the code
+
+A spec in a separate document drifts: the agent stops reading it, and it reports "done" while half the requirements were never checked. So EFA puts the rest of the spec where the agent has to look anyway: **a header on every code file.** It says which measures the file closes, what goes in and out, which other files it uses, and where its test is.
 
 The header of `example/expenses/src/report.js`, shortened:
 
@@ -49,11 +62,32 @@ The header of `example/expenses/src/report.js`, shortened:
  */
 ```
 
-A script, `cells.mjs`, reads both. It checks that every measure is closed by a cell, that every link in a header is a real import and every import is in a header, that every test exists and passes (a file of todo tests does not count). **The script sets the statuses, never the agent.** If the script says no, nobody says "done".
+A script, `cells.mjs`, reads U0 and the headers. It checks that every measure is closed by a cell, that every link in a header is a real import and every import is in a header, that every test exists and passes (a file of todo tests does not count). **The script sets the statuses, never the agent.** If the script says no, nobody says "done".
 
-> This version keeps only the core of the main technology: the spec lives in the code, and one script checks it.
+> This version keeps only the core of the main technology: the screens come first, the spec lives in the code, and one script checks it.
 
-That is the whole idea: one file per cell, one header per file, one script. The checker needs Node 18 or newer and no dependencies; its tests run on Node 18, 20, 22 and 24 on Linux, and on Node 24 on Windows and macOS. MIT.
+That is the whole idea: frames before code, one header per file, one script. The checker needs Node 18 or newer and no dependencies; its tests run on Node 18, 20, 22 and 24 on Linux, and on Node 24 on Windows and macOS. MIT.
+
+## What you get
+
+A complex product is mostly many simple parts plus the agreements between them. EFA makes those agreements explicit and checkable, so they survive many agent sessions.
+
+- **"Done" that the agent cannot talk its way into.** A measure is closed only when every cell that claims it passes its own tests. A test file with only `todo` or `skip` tests does not count. `--strict` exits 1 until every measure is closed and every cell is `done`.
+- **Fewer surprises at acceptance.** The owner approves the screens before any code. In our first small runs, the gate "Is this it?" cut the owner's corrections at acceptance from a median of 4 to 0, at a cost of 43.7% more agent actions. That was one product, 3 runs each way, with a simulated owner: a hint, not proof. See [TRY.md](TRY.md).
+- **The owner's intent stays fixed.** The measures in U0 are the only list of requirements. When the owner changes their mind, U0 and the headers change first, then the code.
+- **A map that cannot rot.** Every run compares the headers with the real imports. A link on paper, a hidden dependency or an orphan file is a violation, not a stale diagram.
+- **Contracts next to the code.** Before editing a cell, the agent reads its header and the headers of the cells it links to. That is much shorter than the code, and it is what the agent needs to know.
+- **Memory between sessions.** The "why" of each choice sits in the `decided` field of the cell it concerns, marked as the owner's or the agent's. Where the work stands sits in `docs/NOW.md`, 30 lines at most.
+- **A check that costs nothing and gives the same answer every time.** The checker is a plain script, not a model, so it spends no tokens. It is one file of about 800 lines, with no dependencies.
+- **Any agent.** It works with any coding agent that reads [`AGENTS.md`](https://agents.md). Links are read from JavaScript, TypeScript, Python, HTML and CSS. Node's built-in tests run as they are; other tests run through a command you set in `cells.json`.
+
+## What it does not do
+
+- **It checks structure, not meaning.** It cannot tell that code does something other than its header says. In our test, an earlier version of the checker caught 19 of 20 planted structural lies and none of 6 semantic ones ([TRY.md](TRY.md)).
+- **It cannot judge a test.** It rejects a file of `todo` tests, but a real test that checks nothing still passes. Good tests are still the agent's job, and the last check is always the owner's own hands.
+- **It does not look at the screen.** In our runs, cell tests caught 3 of 10 visual breakages. Looking at the product is the owner's job.
+- **It costs more on a small project.** On a 14-file project, cells took 37.5% more agent actions than plain work, for the same accuracy.
+- **It is early.** All these numbers come from the very first tests: one product, one author, one model.
 
 ## Try it
 
@@ -65,7 +99,7 @@ cd efa
 node cells.mjs example/expenses --tests
 ```
 
-`example/expenses` is a small expense tracker that an AI agent built with this method, up to the acceptance step: a Node server, a browser page, 12 measures, 14 cells. It was built on Node 24, and its tests need Node 24 (the checker itself runs on 18 or newer). If Edge or Chrome is installed, three of its tests also open the page in a headless browser; without one they are skipped. The owner's part (answering questions, saying "yes" at the gates) was played by a second AI agent. The checker prints a short summary: violations, failing tests, which measures are closed, and the next cell to work on. Add `--json` to see every cell's status, or `--graph` for a Mermaid diagram of the links (GitHub shows Mermaid in Markdown). Run it with `--strict` instead of `--tests`, and it becomes the acceptance check: exit 1 until every measure is closed and every cell is `done`.
+`example/expenses` is a small expense tracker that an AI agent built with both methods, up to the acceptance step: a Node server, a browser page, 12 measures, 14 cells. It was built on Node 24, and its tests need Node 24 (the checker itself runs on 18 or newer). If Edge or Chrome is installed, three of its tests also open the page in a headless browser; without one they are skipped. The owner's part (answering questions, saying "yes" at the gates) was played by a second AI agent. The checker prints a short summary: violations, failing tests, which measures are closed, and the next cell to work on. Add `--json` to see every cell's status, or `--graph` for a Mermaid diagram of the links (GitHub shows Mermaid in Markdown). Run it with `--strict` instead of `--tests`, and it becomes the acceptance check: exit 1 until every measure is closed and every cell is `done`.
 
 ### 2. Break it (2 minutes)
 
@@ -119,29 +153,17 @@ EFA does a narrower job:
 
 It is one file with no dependencies, and it works with any agent that reads [`AGENTS.md`](https://agents.md). The tools do not exclude each other: you can write the U0 measures from a spec you already have.
 
-## How it helps you build something complex
-
-A complex product is mostly many simple parts plus the agreements between them. EFA makes those agreements explicit and checkable, so they survive many agent sessions:
-
-- **The owner's intent stays fixed.** The measures in U0 are the only list of requirements. When the owner changes their mind, U0 and the headers change first, then the code.
-- **The contracts sit next to the code.** Before editing a cell, the agent reads its header and the headers of the cells it links to. That is much shorter than the code, and it is what the agent needs to know.
-- **The map cannot rot.** The checker compares the headers with the real imports on every run. A link on paper, a hidden dependency or an orphan file is a violation, not a stale diagram.
-- **"Done" means something.** A measure is closed only when every cell that claims it passes its tests. The agent cannot mark it closed by itself.
-- **Decisions stay where they apply.** The "why" of each choice sits in the `decided` field of the cell it concerns, marked as the owner's or the agent's.
-
-What it does not do: the checker sees structure, not meaning. It cannot tell that code does something other than its header says, and a test that checks nothing still passes. That is what real tests and the owner's own hands are for: the last step is always yours. And on a small project, the extra structure costs more agent effort. See [TRY.md](TRY.md).
-
 ## What is in this repo
 
 | File | What |
 |---|---|
 | [cells.mjs](cells.mjs) | the checker, one file |
 | [CELL.md](CELL.md) | the exact format: U0, the header, links, statuses, violations |
-| [METHOD.md](METHOD.md) | the method, written for the AI agent |
+| [METHOD.md](METHOD.md) | both methods, written for the AI agent: screens first, then cells |
 | [GROW.md](GROW.md) | growing a product with cells |
 | [TRY.md](TRY.md) | comparing with and without cells, and our early numbers |
 | [template/](template) | `AGENTS.md`, `NOW.md` and the first prompt for a new project |
-| [example/expenses](example/expenses) | an example product built with the method |
+| [example/expenses](example/expenses) | an example product built with both methods; its screen frames are in `screens/` |
 | [test/](test) | tests of the checker: `npm test` |
 | [.github/ISSUE_TEMPLATE](.github/ISSUE_TEMPLATE) | the template for reporting the results of your run |
 | [.github/workflows/test.yml](.github/workflows/test.yml) | on every push: the checker's tests on Node 18–24, the example under `--strict` on Linux, Windows and macOS |

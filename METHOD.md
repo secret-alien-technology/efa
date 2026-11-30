@@ -2,6 +2,8 @@
 
 The whole spec lives in two places: the product cell `U0` in `AGENTS.md`, and the cell headers in the code files. There are no other spec documents. A script sets the statuses, never the agent.
 
+Two methods work together here. **Reverse screens**: the product is built backward from its final screens, and the owner approves them before any code (step 1 of the order of work, and the acceptance in step 4). **Cell spec**: the spec lives in the code headers, and the script checks them (everything else).
+
 The exact format is in `CELL.md`. In the commands below the checker sits in `efa/cells.mjs`. Change the path if you put it somewhere else.
 
 ## 1. The cell
@@ -80,6 +82,7 @@ Exit code 1 means: fix it before you say "done". The agent never sets a cell's s
 ## 4. The order of work
 
 **Step 1. The gate "Is this it?"** There is one gate for the whole idea.
+This is the reverse-screens method: start from the end result the owner will see, not from the code.
 From the owner's words, write:
 - `U0` in `AGENTS.md`: the goal, the measures, the boundaries;
 - one frame per screen: what is visible, which buttons there are, what happens on each press. Plain text, or simple HTML in `screens/`.
