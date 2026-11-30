@@ -2,6 +2,8 @@
 
 *Especially for Alexander.*
 
+A minimal version: about 0.1% of the main technology, cut out of it specifically for open access.
+
 [![tests](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml/badge.svg)](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node 18+](https://img.shields.io/badge/node-18%2B-blue) ![dependencies: none](https://img.shields.io/badge/dependencies-none-blue)
 
 **Specs that live in the code, so an AI agent cannot claim "done" on paper.**
@@ -46,7 +48,7 @@ The header of `example/expenses/src/report.js`, shortened:
 
 A script, `cells.mjs`, reads both. It checks that every measure is closed by a cell, that every link in a header is a real import and every import is in a header, that every test exists and passes (a file of todo tests does not count). **The script sets the statuses, never the agent.** If the script says no, nobody says "done".
 
-> This is a minimal version of EFA, cut out of the main technology specifically for open access. It keeps only the core: the spec lives in the code, and one script checks it.
+> This version keeps only the core of the main technology: the spec lives in the code, and one script checks it.
 
 That is the whole idea: one file per cell, one header per file, one script. The checker needs Node 18 or newer and no dependencies; its tests run on Node 18, 20, 22 and 24 on Linux, and on Node 24 on Windows and macOS. MIT.
 
@@ -143,7 +145,7 @@ What it does not do: the checker sees structure, not meaning. It cannot tell tha
 
 ## Status
 
-EFA 0.6.0 is a minimal version, cut out of the main technology specifically for open access. It is an idea to test, not a proven method, and the format may still change.
+EFA 0.6.0 is a minimal version: about 0.1% of the main technology, cut out of it specifically for open access. It is an idea to test, not a proven method, and the format may still change.
 
 The most useful thing you can send is the result of your own run, good or bad. Open an issue with the "Results of a run" template. It asks for the same things as [TRY.md](TRY.md).
 
