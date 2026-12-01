@@ -1,6 +1,3 @@
-> [!NOTE]
-> Why this is published: to test this approach and to challenge its effectiveness.
-
 # EFA 0.6.0
 
 *Especially for Alexander - EFA*
