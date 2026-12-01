@@ -554,13 +554,3 @@ test('CLI: exit codes and --json', () => {
   assert.equal(spawnSync(process.execPath, [CLI, '--nope'], { encoding: 'utf8' }).status, 2);
   assert.match(spawnSync(process.execPath, [CLI, '--help'], { encoding: 'utf8' }).stdout, /--strict/);
 });
-
-test('CLI: the hidden flag plays a song, stays out of the help, and works only alone', () => {
-  const song = spawnSync(process.execPath, [CLI, '--alexander'], { encoding: 'utf8' });
-  assert.equal(song.status, 0);
-  assert.equal(song.stdout.trim(), 'Especially for Alexander: https://youtu.be/OH63DZr4T5s');
-  assert.doesNotMatch(spawnSync(process.execPath, [CLI, '--help'], { encoding: 'utf8' }).stdout, /alexander/i);
-  const mixed = spawnSync(process.execPath, [CLI, good(), '--alexander'], { encoding: 'utf8' });
-  assert.equal(mixed.status, 2);
-  assert.doesNotMatch(mixed.stderr, /youtu/);
-});

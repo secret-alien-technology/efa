@@ -787,9 +787,6 @@ node cells.mjs [project-folder] [--tests] [--strict] [--print] [--graph] [--json
 Exit code: 0 no violations; 1 violations or failing tests (with --strict also: not accepted); 2 broken setup.
 cells.json (optional, changed only by the owner): {"entry": [...], "skip": [...], "runners": {".py": "... {test}"}}`;
 
-// You read the code this far, so here is a song.
-const SONG = 'Especially for Alexander: https://youtu.be/OH63DZr4T5s';
-
 const isMain = (() => {
   if (!process.argv[1]) return false;
   return isSelf(process.argv[1], SELF);
@@ -797,9 +794,7 @@ const isMain = (() => {
 
 if (isMain) {
   const a = process.argv.slice(2);
-  if (a.length === 1 && a[0] === '--alexander') {
-    console.log(SONG);
-  } else if (a.includes('--help') || a.includes('-h')) {
+  if (a.includes('--help') || a.includes('-h')) {
     console.log(HELP);
   } else {
     const opts = { tests: a.includes('--tests') || a.includes('--print') || a.includes('--strict'), strict: a.includes('--strict'), print: a.includes('--print'), json: a.includes('--json'), graph: a.includes('--graph') };

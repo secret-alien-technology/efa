@@ -1,7 +1,5 @@
 # EFA 0.6.0
 
-*Especially for Alexander - EFA*
-
 [![tests](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml/badge.svg)](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node 18+](https://img.shields.io/badge/node-18%2B-blue) ![dependencies: none](https://img.shields.io/badge/dependencies-none-blue)
 
 **Two methods that keep an AI agent from claiming "done" on paper.**
