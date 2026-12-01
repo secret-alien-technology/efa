@@ -5,8 +5,6 @@
 
 *Especially for Alexander - EFA*
 
-A minimal version: about 0.1% of the main technology, cut out of it specifically for open access.
-
 [![tests](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml/badge.svg)](https://github.com/secret-alien-technology/efa/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![node 18+](https://img.shields.io/badge/node-18%2B-blue) ![dependencies: none](https://img.shields.io/badge/dependencies-none-blue)
 
 **Two methods that keep an AI agent from claiming "done" on paper.**
@@ -63,8 +61,6 @@ The header of `example/expenses/src/report.js`, shortened:
 ```
 
 A script, `cells.mjs`, reads U0 and the headers. It checks that every measure is closed by a cell, that every link in a header is a real import and every import is in a header, that every test exists and passes (a file of todo tests does not count). **The script sets the statuses, never the agent.** If the script says no, nobody says "done".
-
-> This version keeps only the core of the main technology: the screens come first, the spec lives in the code, and one script checks it.
 
 That is the whole idea: frames before code, one header per file, one script. The checker needs Node 18 or newer and no dependencies; its tests run on Node 18, 20, 22 and 24 on Linux, and on Node 24 on Windows and macOS. MIT.
 
@@ -170,13 +166,15 @@ It is one file with no dependencies, and it works with any agent that reads [`AG
 
 ## Status
 
-EFA 0.6.0 is a minimal version: about 0.1% of the main technology, cut out of it specifically for open access. It is an idea to test, not a proven method, and the format may still change.
+EFA 0.6.0 is an idea to test, not a proven method, and the format may still change.
 
 The most useful thing you can send is the result of your own run, good or bad. Open an issue with the "Results of a run" template. It asks for the same things as [TRY.md](TRY.md).
 
+EFA is about 0.1% of our technology, published specifically for open access.
+
 ## For investors
 
-We are looking for an investor for a crypto exchange built on about 1% of the main technology (EFA is about 0.1% of it). Security goes into its spec from the first day and is checked, not taken on trust. Investment from $100,000; terms are discussed in person. To get in touch, open an issue with "Investor" in the title, and we will reply with a private contact.
+We are looking for an investor for a crypto exchange built on about 1% of the same technology. Security goes into its spec from the first day and is checked, not taken on trust. Investment from $100,000; terms are discussed in person. To get in touch, open an issue with "Investor" in the title, and we will reply with a private contact.
 
 ## License
 
